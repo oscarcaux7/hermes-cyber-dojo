@@ -22,11 +22,28 @@
       }
     }
   </script>
+  <style>
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #020617;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 2px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
 </head>
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans scanline">
 
   <!-- Header Panel -->
-  <header class="border-b border-stone-800 bg-slate-900/80 backdrop-blur px-6 py-3 flex items-center justify-between sticky top-0 z-50">
+  <header class="border-b border-stone-800 bg-slate-900/80 backdrop-blur px-6 py-3 flex items-center justify-between sticky top-0 z-40">
     <div class="flex items-center space-x-3">
       <div class="w-3 h-3 bg-indigo-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(99,102,241,0.7)]"></div>
       <div>
@@ -47,199 +64,402 @@
       </div>
       <div class="hidden md:block">
         <span class="text-slate-500">SYS_TIME:</span>
-        <span class="text-slate-300" id="current-time">16:08:57</span>
+        <span class="text-slate-300" id="current-time">00:00:00</span>
       </div>
     </div>
   </header>
 
+  <!-- Tab Navigation Bar -->
+  <nav class="flex border-b border-stone-800 bg-slate-900/40 backdrop-blur px-6 py-1.5 space-x-1 justify-start z-30">
+    <button class="tab-btn px-4 py-2 text-[10px] font-mono tracking-wider border-b-2 border-indigo-500 text-indigo-400 bg-slate-900/60 rounded-t transition duration-200 focus:outline-none" data-tab="bridge">
+      📟 BRIDGE TERMINALS
+    </button>
+    <button class="tab-btn px-4 py-2 text-[10px] font-mono tracking-wider border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition duration-200 focus:outline-none" data-tab="brainstorm">
+      🧠 BRAINSTORM DECK
+    </button>
+    <button class="tab-btn px-4 py-2 text-[10px] font-mono tracking-wider border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition duration-200 focus:outline-none" data-tab="context">
+      📜 CONTEXT & SOUL
+    </button>
+    <button class="tab-btn px-4 py-2 text-[10px] font-mono tracking-wider border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition duration-200 focus:outline-none" data-tab="skills">
+      🛠️ SKILLS HUB
+    </button>
+    <button class="tab-btn px-4 py-2 text-[10px] font-mono tracking-wider border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition duration-200 focus:outline-none" data-tab="config">
+      ⚙️ HERMES CONFIG
+    </button>
+  </nav>
+
   <!-- Main Orchestrator Banner -->
-  <div class="mx-4 mt-4 p-2.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-xs font-mono text-emerald-400 flex justify-between items-center">
+  <div class="mx-4 mt-3 p-2.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-xs font-mono text-emerald-400 flex justify-between items-center">
     <div class="flex items-center space-x-2">
       <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
       <span><strong>Main Orchestrator Node:</strong> Active under Google Gemini API (Billed Key verified in <code>~/.hermes/.env</code>)</span>
     </div>
-    <span class="text-[10px] text-slate-500 uppercase">NO API PROXY FEES</span>
+    <span class="text-[10px] text-slate-500 uppercase" id="orchestrator-status-tag">NO API PROXY FEES</span>
   </div>
 
-  <!-- Main Grid Layout -->
-  <main class="flex-grow grid grid-cols-1 lg:grid-cols-12 gap-4 p-4">
-    
-    <!-- Left Sidebar: Project Status & Central Commits (Cols 1-4) -->
-    <section class="lg:col-span-4 flex flex-col space-y-4">
-      
-      <!-- Project Directory Status -->
-      <div class="bg-slate-900 border border-stone-800 rounded-lg p-4 shadow-lg glow-indigo">
-        <div class="flex justify-between items-center mb-3 pb-2 border-b border-stone-800">
-          <h2 class="text-xs font-bold tracking-widest text-slate-300 uppercase tech-font">Command Status</h2>
-          <span class="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-[9px] font-mono px-2 py-0.5 rounded tracking-widest uppercase">BRIDGE ACTIVE</span>
-        </div>
-        <div class="space-y-2 text-xs font-mono">
-          <div class="p-2.5 rounded bg-slate-950 border border-stone-850 flex items-center justify-between">
-            <span class="text-slate-500">ACTIVE PROJECT:</span>
-            <span class="text-slate-200 font-bold" id="sidebar-project-name">Cyber Dojo</span>
-          </div>
-          <div class="p-2.5 rounded bg-slate-950 border border-stone-850 flex items-center justify-between">
-            <span class="text-slate-500">ORCHESTRATING AGENTS:</span>
-            <span class="text-indigo-400 font-bold">3 Active Threads</span>
-          </div>
-          <div class="p-2.5 rounded bg-slate-950 border border-stone-850 flex items-center justify-between">
-            <span class="text-slate-500">ESTIMATED DEV PROGRESS:</span>
-            <span class="text-emerald-400 font-bold" id="dev-project-progress">42%</span>
-          </div>
-        </div>
-      </div>
+  <!-- Main Workspace Panels Container -->
+  <div class="flex-grow flex flex-col relative">
 
-      <!-- Central Commits & Logs timeline -->
-      <div class="bg-slate-900 border border-stone-800 rounded-lg p-4 shadow-lg flex-grow flex flex-col">
-        <div class="mb-3 pb-2 border-b border-stone-800 flex justify-between items-center">
-          <h2 class="text-xs font-bold tracking-widest text-slate-300 uppercase tech-font">Project Activity Log</h2>
-          <span class="text-[8px] font-mono text-slate-500 animate-pulse">MONITORING SYSTEM...</span>
-        </div>
-        <div id="project-timeline" class="flex-grow overflow-y-auto space-y-3.5 pr-1 select-text scrollbar-thin text-xs font-mono max-h-[440px]">
-          <!-- Commit and lint statuses stream here -->
-          <div class="text-indigo-400 font-bold">[SYSTEM] Aether's Bridge initialized. Tracking repository ~/.hermes/</div>
-          <div class="text-slate-500">[COMMIT] Oscar: Initial Commit: Hermes Cyber Dojo v1.0.0 (330ee5f)</div>
-          <div class="text-slate-400">[LINTER] QA audit complete. 0 critical errors staged in workspace.</div>
-        </div>
-      </div>
-      
-    </section>
-
-    <!-- Right Section: Developer Terminals & Command Console (Cols 5-12) -->
-    <section class="lg:col-span-8 flex flex-col space-y-4">
-      
-      <!-- Developer Terminals Grid -->
-      <div id="developer-agents-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <!-- Agent 1: Arch-Hermes -->
-        <div class="bg-slate-900 border border-stone-800 p-4 rounded-lg flex flex-col justify-between h-[340px] glow-indigo transition-all hover-scale">
-          <div>
-            <div class="flex justify-between items-start mb-2 pb-1 border-b border-stone-850">
-              <div>
-                <h3 class="font-bold text-indigo-400 tech-font">Arch-Hermes</h3>
-                <p class="text-[9px] text-slate-500 font-mono">Lead AI Architect</p>
-              </div>
-              <div class="flex flex-col items-end">
-                <select class="agent-model-select bg-slate-950 border border-stone-850 rounded text-[8px] font-mono text-indigo-400 p-0.5 focus:outline-none cursor-pointer" data-agent="Arch-Hermes" id="select-arch-model">
-                  <option value="Hermes-3-70B">Hermes-3-70B</option>
-                  <option value="Gemini-3-Pro">Gemini-3-Pro</option>
-                  <option value="Gemini-3-Flash">Gemini-3-Flash</option>
-                </select>
-              </div>
-            </div>
-            <div class="mb-2">
-              <div class="flex justify-between text-[9px] font-mono text-slate-400 mb-0.5">
-                <span>Task Progress</span>
-                <span id="arch-progress-text">12%</span>
-              </div>
-              <div class="w-full bg-slate-950 rounded-full h-1 overflow-hidden">
-                <div id="arch-progress-bar" class="bg-indigo-500 h-1 transition-all duration-500" style="width: 12%"></div>
-              </div>
-            </div>
-          </div>
-          <div class="flex-grow flex flex-col justify-end overflow-hidden bg-slate-950 border border-stone-850 rounded p-2 relative terminal-window">
-            <div id="arch-console" class="overflow-y-auto text-[9px] font-mono text-indigo-300 space-y-1 pr-1 select-text scrollbar-thin h-[180px]">
-              <div>[Arch-Hermes] Bootstrapping project architecture...</div>
-              <div>[Arch-Hermes] Target scope: Cyber Dojo sandbox simulator.</div>
-              <div class="cursor-blink"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Agent 2: Dev-Qwen -->
-        <div class="bg-slate-900 border border-stone-800 p-4 rounded-lg flex flex-col justify-between h-[340px] glow-emerald transition-all hover-scale">
-          <div>
-            <div class="flex justify-between items-start mb-2 pb-1 border-b border-stone-850">
-              <div>
-                <h3 class="font-bold text-emerald-400 tech-font">Dev-Qwen</h3>
-                <p class="text-[9px] text-slate-500 font-mono">Local Lead Coder</p>
-              </div>
-              <div class="flex flex-col items-end">
-                <select class="agent-model-select bg-slate-950 border border-stone-850 rounded text-[8px] font-mono text-emerald-400 p-0.5 focus:outline-none cursor-pointer" data-agent="Dev-Qwen" id="select-dev-model">
-                  <option value="Qwen-2.5-Coder">Qwen-2.5-Coder</option>
-                  <option value="Llama-3.3-70B">Llama-3.3-70B</option>
-                  <option value="Gemini-3-Flash">Gemini-3-Flash</option>
-                </select>
-              </div>
-            </div>
-            <div class="mb-2">
-              <div class="flex justify-between text-[9px] font-mono text-slate-400 mb-0.5">
-                <span>Coding Progress</span>
-                <span id="dev-progress-text">35%</span>
-              </div>
-              <div class="w-full bg-slate-950 rounded-full h-1 overflow-hidden">
-                <div id="dev-progress-bar" class="bg-emerald-500 h-1 transition-all duration-500" style="width: 35%"></div>
-              </div>
-            </div>
-          </div>
-          <div class="flex-grow flex flex-col justify-end overflow-hidden bg-slate-950 border border-stone-850 rounded p-2 relative terminal-window">
-            <div id="dev-console" class="overflow-y-auto text-[9px] font-mono text-emerald-300 space-y-1 pr-1 select-text scrollbar-thin h-[180px]">
-              <div>[Dev-Qwen] Initiating code workspace bindings...</div>
-              <div>[Dev-Qwen] Injecting HTML/JS visual layouts.</div>
-              <div class="cursor-blink"></div>
-            </div>
-          </div>
-        </div>
-
-        <!-- Agent 3: Linter-Llama -->
-        <div class="bg-slate-900 border border-stone-800 p-4 rounded-lg flex flex-col justify-between h-[340px] glow-amber transition-all hover-scale">
-          <div>
-            <div class="flex justify-between items-start mb-2 pb-1 border-b border-stone-850">
-              <div>
-                <h3 class="font-bold text-amber-400 tech-font">Linter-Llama</h3>
-                <p class="text-[9px] text-slate-500 font-mono">QA & Environment Audit</p>
-              </div>
-              <div class="flex flex-col items-end">
-                <select class="agent-model-select bg-slate-950 border border-stone-850 rounded text-[8px] font-mono text-amber-400 p-0.5 focus:outline-none cursor-pointer" data-agent="Linter-Llama" id="select-linter-model">
-                  <option value="Llama-3.3-70B">Llama-3.3-70B</option>
-                  <option value="Qwen-2.5-72B">Qwen-2.5-72B</option>
-                  <option value="Gemini-3-Flash">Gemini-3-Flash</option>
-                </select>
-              </div>
-            </div>
-            <div class="mb-2">
-              <div class="flex justify-between text-[9px] font-mono text-slate-400 mb-0.5">
-                <span>Audit Progress</span>
-                <span id="linter-progress-text">20%</span>
-              </div>
-              <div class="w-full bg-slate-950 rounded-full h-1 overflow-hidden">
-                <div id="linter-progress-bar" class="bg-amber-500 h-1 transition-all duration-500" style="width: 20%"></div>
-              </div>
-            </div>
-          </div>
-          <div class="flex-grow flex flex-col justify-end overflow-hidden bg-slate-950 border border-stone-850 rounded p-2 relative terminal-window">
-            <div id="linter-console" class="overflow-y-auto text-[9px] font-mono text-amber-300 space-y-1 pr-1 select-text scrollbar-thin h-[180px]">
-              <div>[Linter-Llama] Verifying .gitignore settings...</div>
-              <div>[Linter-Llama] Auditing config.yaml variables pool.</div>
-              <div class="cursor-blink"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Operational CLI Console -->
-      <div class="bg-slate-900 border border-stone-800 rounded-lg p-5 shadow-lg flex flex-col h-[280px]">
-        <div class="flex justify-between items-center mb-3 pb-2 border-b border-stone-800">
-          <h2 class="text-xs font-bold tracking-widest text-slate-300 uppercase tech-font">Operational Control Console</h2>
-          <span class="text-[9px] font-mono text-indigo-400">DIRECTIVE ISSUER</span>
-        </div>
+    <!-- PANEL 1: BRIDGE TERMINALS (Core Dev Space) -->
+    <div id="panel-bridge" class="tab-panel grid grid-cols-1 lg:grid-cols-12 gap-4 p-4 flex-grow w-full">
+      <!-- Left Sidebar: Project Status & Central Commits (Cols 1-4) -->
+      <section class="lg:col-span-4 flex flex-col space-y-4">
         
-        <!-- Terminal Output -->
-        <div id="operational-terminal-log" class="flex-grow bg-slate-950 border border-stone-850 rounded p-3 overflow-y-auto text-[10px] font-mono text-emerald-500 space-y-1.5 scrollbar-thin mb-3 select-text">
-          <div>Aether Operational Bridge initialized. Host node verified.</div>
-          <div>Active project targets: <span class="text-white">Cyber Dojo</span></div>
-          <div>Type <span class="text-white">/help</span> to view available bridge commands.</div>
+        <!-- Project Directory Status -->
+        <div class="bg-slate-900 border border-stone-800 rounded-lg p-4 shadow-lg glow-indigo">
+          <div class="flex justify-between items-center mb-3 pb-2 border-b border-stone-800">
+            <h2 class="text-xs font-bold tracking-widest text-slate-300 uppercase tech-font">Command Status</h2>
+            <span class="bg-indigo-500/10 text-indigo-400 border border-indigo-500/20 text-[9px] font-mono px-2 py-0.5 rounded tracking-widest uppercase">BRIDGE ACTIVE</span>
+          </div>
+          <div class="space-y-2 text-xs font-mono">
+            <div class="p-2.5 rounded bg-slate-950 border border-stone-850 flex items-center justify-between">
+              <span class="text-slate-500">ACTIVE PROJECT:</span>
+              <span class="text-slate-200 font-bold" id="sidebar-project-name">Cyber Dojo</span>
+            </div>
+            <div class="p-2.5 rounded bg-slate-950 border border-stone-850 flex items-center justify-between">
+              <span class="text-slate-500">ACTIVE AGENT THREADS:</span>
+              <span class="text-indigo-400 font-bold" id="sidebar-active-agents-count">3 Active</span>
+            </div>
+            <div class="p-2.5 rounded bg-slate-950 border border-stone-850 flex items-center justify-between">
+              <span class="text-slate-500">ESTIMATED DEV PROGRESS:</span>
+              <span class="text-emerald-400 font-bold" id="dev-project-progress">0%</span>
+            </div>
+          </div>
         </div>
 
-        <!-- CLI Input Line -->
-        <form id="operational-input-form" class="flex items-center bg-slate-950 border border-stone-800 rounded overflow-hidden">
-          <span class="pl-3 text-emerald-500 font-mono text-xs select-none">&gt;</span>
-          <input type="text" id="operational-input-box" class="flex-grow bg-transparent text-emerald-400 font-mono text-xs p-2 focus:outline-none placeholder-slate-700 cli-input-box" placeholder="Assign task or type /help..." autofocus autocomplete="off">
+        <!-- Central Commits & Logs timeline -->
+        <div class="bg-slate-900 border border-stone-800 rounded-lg p-4 shadow-lg flex-grow flex flex-col">
+          <div class="mb-3 pb-2 border-b border-stone-800 flex justify-between items-center">
+            <h2 class="text-xs font-bold tracking-widest text-slate-300 uppercase tech-font">Project Activity Log</h2>
+            <span class="text-[8px] font-mono text-slate-500 animate-pulse">MONITORING SYSTEM...</span>
+          </div>
+          <div id="project-timeline" class="flex-grow overflow-y-auto space-y-3.5 pr-1 select-text scrollbar-thin text-xs font-mono max-h-[400px]">
+            <div class="text-indigo-400 font-bold">[SYSTEM] Aether's Bridge initialized. Tracking repository ~/.hermes/</div>
+            <div class="text-slate-500">[COMMIT] Oscar: Initial Commit: Hermes Cyber Dojo v1.0.0 (330ee5f)</div>
+            <div class="text-slate-400">[LINTER] QA audit complete. 0 critical errors staged in workspace.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Section: Developer Terminals & Command Console (Cols 5-12) -->
+      <section class="lg:col-span-8 flex flex-col space-y-4">
+        <!-- Developer Terminals Header with controls -->
+        <div class="flex justify-between items-center bg-slate-900 border border-stone-800 px-4 py-2.5 rounded-lg shadow-lg">
+          <span class="text-xs font-bold tracking-widest text-slate-300 uppercase tech-font">Active Developer Nodes</span>
+          <button id="btn-open-add-agent" class="bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 text-[10px] font-mono px-3 py-1.5 rounded transition uppercase tracking-wider font-bold">
+            + Deploy Agent
+          </button>
+        </div>
+
+        <!-- Dynamic Developer Terminals Grid -->
+        <div id="developer-agents-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <!-- Dynamically populated in JavaScript -->
+        </div>
+
+        <!-- Operational CLI Console -->
+        <div class="bg-slate-900 border border-stone-800 rounded-lg p-5 shadow-lg flex flex-col h-[260px]">
+          <div class="flex justify-between items-center mb-3 pb-2 border-b border-stone-800">
+            <h2 class="text-xs font-bold tracking-widest text-slate-300 uppercase tech-font">Operational Control Console</h2>
+            <span class="text-[9px] font-mono text-indigo-400">DIRECTIVE ISSUER</span>
+          </div>
+          
+          <div id="operational-terminal-log" class="flex-grow bg-slate-950 border border-stone-850 rounded p-3 overflow-y-auto text-[10px] font-mono text-emerald-500 space-y-1.5 scrollbar-thin mb-3 select-text">
+            <div>Aether Operational Bridge initialized. Host node verified.</div>
+            <div>Active project targets: <span class="text-white">Cyber Dojo</span></div>
+            <div>Type <span class="text-white">/help</span> to view available bridge commands.</div>
+          </div>
+
+          <form id="operational-input-form" class="flex items-center bg-slate-950 border border-stone-800 rounded overflow-hidden">
+            <span class="pl-3 text-emerald-500 font-mono text-xs select-none">&gt;</span>
+            <input type="text" id="operational-input-box" class="flex-grow bg-transparent text-emerald-400 font-mono text-xs p-2 focus:outline-none placeholder-slate-700 cli-input-box" placeholder="Assign task or type /help..." autocomplete="off">
+          </form>
+        </div>
+      </section>
+    </div>
+
+    <!-- PANEL 2: BRAINSTORM DECK (Multi-agent Chat Room) -->
+    <div id="panel-brainstorm" class="tab-panel hidden flex flex-col p-4 flex-grow w-full max-w-6xl mx-auto">
+      <div class="bg-slate-900 border border-stone-800 rounded-lg p-5 shadow-lg flex flex-col flex-grow h-[650px]">
+        <div class="flex justify-between items-center mb-4 pb-2 border-b border-stone-800">
+          <div>
+            <h2 class="text-xs font-bold tracking-widest text-slate-300 uppercase tech-font">Shared Brainstorming Deck</h2>
+            <p class="text-[9px] font-mono text-slate-500 mt-0.5">HEADS-UP DISCUSSION STREAM BETWEEN ACTIVE DEPLOYED AGENTS</p>
+          </div>
+          <span class="text-[9px] font-mono text-indigo-400 animate-pulse bg-slate-950 border border-stone-850 px-2.5 py-1 rounded">MULTI-AGENT CORRELATION BUS</span>
+        </div>
+
+        <!-- Chat Container -->
+        <div id="brainstorm-chat-container" class="flex-grow bg-slate-950 border border-stone-850 rounded-lg p-4 overflow-y-auto space-y-4 scrollbar-thin mb-4 select-text">
+          <div class="p-3 bg-indigo-500/5 border border-indigo-500/10 rounded text-[11px] font-mono text-indigo-400 leading-relaxed">
+            ℹ️ <strong>System Note:</strong> Deployed agents share workspace tokens and brainstorm solutions to the active project context (currently: <strong>Cyber Dojo</strong>). You can steer their discussion below by injecting a brainstorming prompt.
+          </div>
+          <!-- Populated in JS -->
+        </div>
+
+        <!-- Inject Prompt -->
+        <form id="brainstorm-inject-form" class="flex items-center bg-slate-950 border border-stone-800 rounded-lg overflow-hidden p-1.5">
+          <input type="text" id="brainstorm-inject-input" class="flex-grow bg-transparent text-xs font-mono p-2 text-slate-300 focus:outline-none placeholder-slate-600" placeholder="Steer discussion (e.g. Brainstorm an automated CGI scanner design)...">
+          <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white font-mono text-[10px] font-bold px-4 py-2 rounded transition uppercase tracking-wider">
+            Inject Prompt
+          </button>
         </form>
       </div>
+    </div>
 
-    </section>
+    <!-- PANEL 3: CONTEXT & SOUL (Editable Persona + User Profile) -->
+    <div id="panel-context" class="tab-panel hidden flex flex-col lg:flex-row gap-4 p-4 flex-grow w-full max-w-7xl mx-auto">
+      <!-- Left: SOUL.md editor -->
+      <div class="lg:w-7/12 bg-slate-900 border border-stone-800 rounded-lg p-5 shadow-lg flex flex-col h-[650px]">
+        <div class="flex justify-between items-center mb-3 pb-2 border-b border-stone-800">
+          <div>
+            <h2 class="text-xs font-bold tracking-widest text-slate-300 uppercase tech-font">SOUL.md Core Persona</h2>
+            <p class="text-[9px] font-mono text-slate-500 mt-0.5">SHAPES IDENTITY & STRATEGIC TONE FOR ALL AGENTS</p>
+          </div>
+          <button id="btn-save-soul" class="bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono px-3 py-1 rounded transition uppercase tracking-wider font-bold">
+            Save SOUL.md
+          </button>
+        </div>
+        <textarea id="soul-editor" class="flex-grow bg-slate-950 border border-stone-850 rounded p-4 text-slate-300 font-mono text-xs focus:outline-none focus:border-indigo-500 resize-none leading-relaxed select-text" placeholder="Loading SOUL.md..."></textarea>
+      </div>
 
-  </main>
+      <!-- Right: User profile / Memories / Active Project context -->
+      <div class="lg:w-5/12 flex flex-col space-y-4 h-[650px]">
+        <!-- Memories -->
+        <div class="bg-slate-900 border border-stone-800 rounded-lg p-5 shadow-lg flex-grow flex flex-col">
+          <div class="flex justify-between items-center mb-3 pb-2 border-b border-stone-800">
+            <div>
+              <h2 class="text-xs font-bold tracking-widest text-slate-300 uppercase tech-font">Dialectic User Memories</h2>
+              <p class="text-[9px] font-mono text-slate-500 mt-0.5">PERSISTENT KNOWLEDGE RECORDED ACROSS SESSIONS</p>
+            </div>
+            <button id="btn-save-memories" class="bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 text-[10px] font-mono px-3 py-1 rounded transition uppercase tracking-wider font-bold">
+              Save Memories
+            </button>
+          </div>
+          <textarea id="memories-editor" class="flex-grow bg-slate-950 border border-stone-850 rounded p-4 text-slate-300 font-mono text-xs focus:outline-none focus:border-indigo-500 resize-none leading-relaxed select-text" placeholder="Configure user context and memories..."></textarea>
+        </div>
+
+        <!-- Project configuration -->
+        <div class="bg-slate-900 border border-stone-800 rounded-lg p-5 shadow-lg flex flex-col">
+          <div class="mb-3 pb-2 border-b border-stone-800">
+            <h2 class="text-xs font-bold tracking-widest text-slate-300 uppercase tech-font">Project Workspace Context</h2>
+          </div>
+          <div class="space-y-4 text-xs font-mono">
+            <div>
+              <label class="block text-slate-400 mb-1">STAGING REPOSITORY PATH</label>
+              <input type="text" id="project-path-input" class="w-full bg-slate-950 border border-stone-850 rounded p-2 text-slate-300 focus:outline-none" value="~/.hermes/" readonly>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">PROJECT SCOPE</label>
+              <select id="project-scope-select" class="w-full bg-slate-950 border border-stone-850 rounded p-2 text-indigo-400 focus:outline-none cursor-pointer">
+                <option value="Cyber Dojo">Cyber Dojo Sandbox Simulator</option>
+                <option value="Storefront E-Commerce">Print-on-Demand E-Commerce Storefront</option>
+                <option value="System Audit">Headless Environment Diagnostics</option>
+              </select>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 4: SKILLS HUB (Self-evolving procedural skills) -->
+    <div id="panel-skills" class="tab-panel hidden flex flex-col p-4 flex-grow w-full max-w-6xl mx-auto">
+      <div class="bg-slate-900 border border-stone-800 rounded-lg p-5 shadow-lg flex flex-col flex-grow h-[650px]">
+        <div class="flex justify-between items-center mb-4 pb-2 border-b border-stone-800">
+          <div>
+            <h2 class="text-xs font-bold tracking-widest text-slate-300 uppercase tech-font">Evolving Skills Registry</h2>
+            <p class="text-[9px] font-mono text-slate-500 mt-0.5">PROCEDURAL MEMORIES GENERATED FROM PREVIOUS ACCOMPLISHED TASKS</p>
+          </div>
+          <div class="flex space-x-2">
+            <button id="btn-optimize-skills" class="bg-amber-600/20 hover:bg-amber-600/40 text-amber-300 border border-amber-500/30 text-[10px] font-mono px-3 py-1.5 rounded transition uppercase tracking-wider font-bold">
+              Optimize Skills
+            </button>
+            <button id="btn-open-create-skill" class="bg-indigo-600/20 hover:bg-indigo-600/40 text-indigo-300 border border-indigo-500/30 text-[10px] font-mono px-3 py-1.5 rounded transition uppercase tracking-wider font-bold">
+              + Generate Skill
+            </button>
+          </div>
+        </div>
+
+        <!-- Skills grid -->
+        <div id="skills-list-container" class="flex-grow grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 overflow-y-auto pr-1">
+          <!-- Dynamically populated in Javascript -->
+        </div>
+      </div>
+    </div>
+
+    <!-- PANEL 5: HERMES CONFIG (config.yaml Parameters) -->
+    <div id="panel-config" class="tab-panel hidden flex flex-col p-4 flex-grow w-full max-w-4xl mx-auto">
+      <div class="bg-slate-900 border border-stone-800 rounded-lg p-5 shadow-lg flex flex-col h-[650px] overflow-y-auto">
+        <div class="flex justify-between items-center mb-4 pb-2 border-b border-stone-800">
+          <div>
+            <h2 class="text-xs font-bold tracking-widest text-slate-300 uppercase tech-font">Hermes Engine Configuration</h2>
+            <p class="text-[9px] font-mono text-slate-500 mt-0.5">EXPOSES LIVE SETTINGS WRITTEN DIRECTLY TO config.yaml</p>
+          </div>
+          <button id="btn-save-config" class="bg-emerald-600/20 hover:bg-emerald-600/40 text-emerald-300 border border-emerald-500/30 text-[10px] font-mono px-3 py-1.5 rounded transition uppercase tracking-wider font-bold">
+            Save config.yaml
+          </button>
+        </div>
+
+        <form id="hermes-config-form" class="grid grid-cols-1 md:grid-cols-2 gap-6 text-xs font-mono">
+          <!-- Section 1: LLM Engine -->
+          <div class="space-y-4 bg-slate-950 p-4 rounded border border-stone-850">
+            <h3 class="font-bold text-indigo-400 border-b border-stone-800 pb-1 text-[10px]">🤖 MODEL ENGINE</h3>
+            <div>
+              <label class="block text-slate-400 mb-1">DEFAULT MODEL</label>
+              <select id="config-default-model" class="w-full bg-slate-900 border border-stone-800 rounded p-2 text-slate-300 focus:outline-none">
+                <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite (Recommended)</option>
+                <option value="gemini-3.1-flash">gemini-3.1-flash</option>
+                <option value="gemini-3.1-pro">gemini-3.1-pro</option>
+                <option value="gpt-4o-mini">gpt-4o-mini</option>
+                <option value="gpt-4o">gpt-4o</option>
+                <option value="claude-3-5-sonnet">claude-3-5-sonnet</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">PROVIDER</label>
+              <input type="text" id="config-provider" class="w-full bg-slate-900 border border-stone-800 rounded p-2 text-slate-300 focus:outline-none" value="gemini">
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">TOOL USE ENFORCEMENT</label>
+              <select id="config-tool-enforcement" class="w-full bg-slate-900 border border-stone-800 rounded p-2 text-slate-300 focus:outline-none">
+                <option value="auto">auto</option>
+                <option value="forced">forced</option>
+                <option value="disabled">disabled</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Section 2: Agent Loop parameters -->
+          <div class="space-y-4 bg-slate-950 p-4 rounded border border-stone-850">
+            <h3 class="font-bold text-indigo-400 border-b border-stone-800 pb-1 text-[10px]">🔄 AGENT LOOP</h3>
+            <div>
+              <label class="block text-slate-400 mb-1">MAX TURNS LIMIT</label>
+              <input type="number" id="config-max-turns" class="w-full bg-slate-900 border border-stone-800 rounded p-2 text-slate-300 focus:outline-none" value="90">
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">GATEWAY TIMEOUT (SECONDS)</label>
+              <input type="number" id="config-gateway-timeout" class="w-full bg-slate-900 border border-stone-800 rounded p-2 text-slate-300 focus:outline-none" value="1800">
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">API MAX RETRIES</label>
+              <input type="number" id="config-max-retries" class="w-full bg-slate-900 border border-stone-800 rounded p-2 text-slate-300 focus:outline-none" value="3">
+            </div>
+          </div>
+
+          <!-- Section 3: Terminal & Sandboxing -->
+          <div class="space-y-4 bg-slate-950 p-4 rounded border border-stone-850">
+            <h3 class="font-bold text-indigo-400 border-b border-stone-800 pb-1 text-[10px]">💻 TERMINAL SANDBOX</h3>
+            <div>
+              <label class="block text-slate-400 mb-1">BACKEND SHELL</label>
+              <select id="config-terminal-backend" class="w-full bg-slate-900 border border-stone-800 rounded p-2 text-slate-300 focus:outline-none">
+                <option value="local">local</option>
+                <option value="docker">docker</option>
+                <option value="ssh">ssh</option>
+                <option value="modal">modal</option>
+                <option value="daytona">daytona</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">PERSISTENT SHELL</label>
+              <select id="config-persistent-shell" class="w-full bg-slate-900 border border-stone-800 rounded p-2 text-slate-300 focus:outline-none">
+                <option value="true">Enabled</option>
+                <option value="false">Disabled</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Section 4: Diagnostics & Toggles -->
+          <div class="space-y-4 bg-slate-950 p-4 rounded border border-stone-850">
+            <h3 class="font-bold text-indigo-400 border-b border-stone-800 pb-1 text-[10px]">🔍 DIAGNOSTICS & SYSTEM</h3>
+            <div class="space-y-3 pt-2">
+              <label class="flex items-center space-x-2.5 cursor-pointer">
+                <input type="checkbox" id="config-task-guidance" class="w-3.5 h-3.5 bg-slate-900 border-stone-850 rounded text-indigo-500 focus:ring-0 focus:ring-offset-0">
+                <span class="text-slate-300 select-none">Task Completion Guidance</span>
+              </label>
+              <label class="flex items-center space-x-2.5 cursor-pointer">
+                <input type="checkbox" id="config-env-probe" class="w-3.5 h-3.5 bg-slate-900 border-stone-850 rounded text-indigo-500 focus:ring-0 focus:ring-offset-0">
+                <span class="text-slate-300 select-none">Environment Probe</span>
+              </label>
+              <label class="flex items-center space-x-2.5 cursor-pointer">
+                <input type="checkbox" id="config-show-reasoning" class="w-3.5 h-3.5 bg-slate-900 border-stone-850 rounded text-indigo-500 focus:ring-0 focus:ring-offset-0">
+                <span class="text-slate-300 select-none">Show Reasoning Logs</span>
+              </label>
+              <label class="flex items-center space-x-2.5 cursor-pointer">
+                <input type="checkbox" id="config-checkpoints" class="w-3.5 h-3.5 bg-slate-900 border-stone-850 rounded text-indigo-500 focus:ring-0 focus:ring-offset-0">
+                <span class="text-slate-300 select-none">Automated Git Checkpoints</span>
+              </label>
+            </div>
+          </div>
+        </form>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Add Agent Modal -->
+  <div id="add-agent-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 hidden">
+    <div class="bg-slate-900 border border-stone-800 rounded-lg p-6 w-[450px] shadow-2xl glow-indigo">
+      <div class="flex justify-between items-center mb-4 pb-2 border-b border-stone-800">
+        <h3 class="text-sm font-bold tracking-widest text-indigo-400 tech-font uppercase">Deploy Developer Agent</h3>
+        <button id="btn-close-add-agent" class="text-slate-500 hover:text-slate-300 font-mono text-lg focus:outline-none">&times;</button>
+      </div>
+      <form id="add-agent-form" class="space-y-4 text-xs font-mono">
+        <div>
+          <label class="block text-slate-400 mb-1">AGENT NAME</label>
+          <input type="text" id="modal-agent-name" required class="w-full bg-slate-950 border border-stone-850 rounded p-2 text-slate-200 focus:outline-none focus:border-indigo-500" placeholder="e.g. Doc-Llama">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">ROLE / SPECIALIZATION</label>
+          <input type="text" id="modal-agent-role" required class="w-full bg-slate-950 border border-stone-850 rounded p-2 text-slate-200 focus:outline-none focus:border-indigo-500" placeholder="e.g. Technical Writer / Tester">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">LLM MODEL</label>
+          <select id="modal-agent-model" class="w-full bg-slate-950 border border-stone-850 rounded p-2 text-slate-200 focus:outline-none focus:border-indigo-500">
+            <option value="Gemini-3-Flash">Gemini-3-Flash</option>
+            <option value="Qwen-2.5-Coder">Qwen-2.5-Coder</option>
+            <option value="Llama-3.3-70B">Llama-3.3-70B</option>
+            <option value="Hermes-3-70B">Hermes-3-70B</option>
+            <option value="Gemini-3-Pro">Gemini-3-Pro</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">INITIAL ACTIVE TASK</label>
+          <input type="text" id="modal-agent-task" required class="w-full bg-slate-950 border border-stone-850 rounded p-2 text-slate-200 focus:outline-none focus:border-indigo-500" placeholder="e.g. Audit code comments and logs">
+        </div>
+        <div class="pt-2 flex justify-end space-x-3">
+          <button type="button" id="btn-cancel-add-agent" class="bg-slate-950 hover:bg-slate-800 text-slate-400 border border-stone-800 px-4 py-2 rounded">Cancel</button>
+          <button type="submit" class="bg-indigo-600 hover:bg-indigo-500 text-white px-4 py-2 rounded font-bold">Deploy Thread</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Generate Skill Modal -->
+  <div id="create-skill-modal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 hidden">
+    <div class="bg-slate-900 border border-stone-800 rounded-lg p-6 w-[450px] shadow-2xl glow-amber">
+      <div class="flex justify-between items-center mb-4 pb-2 border-b border-stone-800">
+        <h3 class="text-sm font-bold tracking-widest text-amber-400 tech-font uppercase">Generate Evolving Skill</h3>
+        <button id="btn-close-create-skill" class="text-slate-500 hover:text-slate-300 font-mono text-lg focus:outline-none">&times;</button>
+      </div>
+      <form id="create-skill-form" class="space-y-4 text-xs font-mono">
+        <div>
+          <label class="block text-slate-400 mb-1">SKILL ID / FILENAME</label>
+          <input type="text" id="modal-skill-id" required class="w-full bg-slate-950 border border-stone-850 rounded p-2 text-slate-200 focus:outline-none focus:border-amber-500" placeholder="e.g. db-parameter-audit">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">HUMAN-READABLE NAME</label>
+          <input type="text" id="modal-skill-name" required class="w-full bg-slate-950 border border-stone-850 rounded p-2 text-slate-200 focus:outline-none focus:border-amber-500" placeholder="e.g. Parameterized SQL Audit">
+        </div>
+        <div>
+          <label class="block text-slate-400 mb-1">SKILL SCOPE / DESCRIPTION</label>
+          <input type="text" id="modal-skill-desc" required class="w-full bg-slate-950 border border-stone-850 rounded p-2 text-slate-200 focus:outline-none focus:border-amber-500" placeholder="e.g. Scans source code for parameterized queries and reports PDO bindings.">
+        </div>
+        <div class="pt-2 flex justify-end space-x-3">
+          <button type="button" id="btn-cancel-create-skill" class="bg-slate-950 hover:bg-slate-800 text-slate-400 border border-stone-800 px-4 py-2 rounded">Cancel</button>
+          <button type="submit" class="bg-amber-600 hover:bg-amber-500 text-white px-4 py-2 rounded font-bold">Generate Skill File</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <footer class="border-t border-stone-800 bg-slate-950 px-6 py-2 flex justify-between text-[10px] font-mono text-slate-500">
     <span>AETHER COMMAND BRIDGE PORT: 8080</span>
