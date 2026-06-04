@@ -141,7 +141,42 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Initialize
   resetEnvironment();
+  animateAgents();
 });
+
+// Live Agents Animation Loop
+function animateAgents() {
+  const red = document.getElementById('moving-red-agent');
+  const blue = document.getElementById('moving-blue-agent');
+  
+  if (red) {
+    // Red attacker moves outside castle (left side, X: 5% to 45%, Y: 10% to 80%)
+    setInterval(() => {
+      const rx = 5 + Math.random() * 40;
+      const ry = 10 + Math.random() * 70;
+      red.style.left = `${rx}%`;
+      red.style.top = `${ry}%`;
+      
+      const redSkills = ['Port Scanner', 'SQL Injection', 'Brute Force', 'Payload Delivery', 'Recon', 'Exploit'];
+      const skillSpan = red.querySelector('span');
+      if(skillSpan) skillSpan.textContent = `Skill: ${redSkills[Math.floor(Math.random() * redSkills.length)]}`;
+    }, 2000);
+  }
+
+  if (blue) {
+    // Blue defender moves inside castle (right side, X: 70% to 90%, Y: 20% to 60%)
+    setInterval(() => {
+      const bx = 70 + Math.random() * 20;
+      const by = 20 + Math.random() * 40;
+      blue.style.left = `${bx}%`;
+      blue.style.top = `${by}%`;
+
+      const blueSkills = ['Packet Filter', 'Log Analysis', 'IDS Monitor', 'Patching', 'Audit', 'Firewall Check'];
+      const skillSpan = blue.querySelector('span');
+      if(skillSpan) skillSpan.textContent = `Skill: ${blueSkills[Math.floor(Math.random() * blueSkills.length)]}`;
+    }, 2500);
+  }
+}
 
 // Reset simulation deck to clean blueprint state
 function resetEnvironment() {
