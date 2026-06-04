@@ -1,0 +1,85 @@
+{
+  "updated_at": "2026-06-04T18:38:12.309186",
+  "platforms": {
+    "discord": [
+      {
+        "id": "1511756973236814028",
+        "name": "général",
+        "guild": "Aether's World",
+        "type": "channel"
+      },
+      {
+        "id": "1511812366617149661",
+        "name": "intelligence",
+        "guild": "Aether's World",
+        "type": "channel"
+      },
+      {
+        "id": "1511812481297809599",
+        "name": "creative-studio",
+        "guild": "Aether's World",
+        "type": "channel"
+      },
+      {
+        "id": "1511812550252171376",
+        "name": "fulfillment-logs",
+        "guild": "Aether's World",
+        "type": "channel"
+      },
+      {
+        "id": "1511792470374092841:1511792470374092841",
+        "name": "Hermes Agents | OSCAR / #général / Hello ! / topic 1511792470374092841",
+        "type": "thread",
+        "thread_id": "1511792470374092841"
+      },
+      {
+        "id": "1511793039176110110:1511793039176110110",
+        "name": "Hermes Agents | OSCAR / #général / Hello ! / topic 1511793039176110110",
+        "type": "thread",
+        "thread_id": "1511793039176110110"
+      },
+      {
+        "id": "1511796179225280712:1511796179225280712",
+        "name": "Hermes Agents | OSCAR / #général / Hey, present yourself ! / topic 1511796179225280712",
+        "type": "thread",
+        "thread_id": "1511796179225280712"
+      },
+      {
+        "id": "1511804876001251458:1511804876001251458",
+        "name": "Aether's World / #général / hello ! / topic 1511804876001251458",
+        "type": "thread",
+        "thread_id": "1511804876001251458"
+      },
+      {
+        "id": "1511821884805742697:1511821884805742697",
+        "name": "Hermes Agents | OSCAR / #général / generate a pixel art of yourselv / topic 1511821884805742697",
+        "type": "thread",
+        "thread_id": "1511821884805742697"
+      }
+    ],
+    "telegram": [],
+    "whatsapp": [],
+    "slack": [],
+    "signal": [],
+    "mattermost": [],
+    "matrix": [],
+    "homeassistant": [],
+    "email": [],
+    "sms": [],
+    "dingtalk": [],
+    "msgraph_webhook": [],
+    "feishu": [],
+    "wecom": [],
+    "wecom_callback": [],
+    "weixin": [],
+    "bluebubbles": [],
+    "qqbot": [],
+    "yuanbao": [],
+    "google_chat": [],
+    "irc": [],
+    "line": [],
+    "ntfy": [],
+    "simplex": [],
+    "teams": []
+  }
+}

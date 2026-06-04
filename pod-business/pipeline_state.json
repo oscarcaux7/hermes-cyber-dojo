@@ -1,0 +1,7 @@
+{
+  "project": "POD_Burner_Pipeline",
+  "status": "active",
+  "schedule": "every 4 hours",
+  "session_max_duration": "30m",
+  "state": "initialized"
+}

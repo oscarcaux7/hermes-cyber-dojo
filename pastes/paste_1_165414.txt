@@ -1,0 +1,8 @@
+
+- Environnement pour agents IA => simulation d'attaques et de défenses Cyber dans un but pédagogique pour apprendre, pourquoi pas utiliser les analogies faites dans 
+hack the box pour la visualisation qui sera dans un monde vituel 2D pixel art / similaire au mec sur tiktok 
+- Blue team / Red Teams 
+- Hermes Agents qui s'ameliorent avec la maj auto des skills 
+- au debut, se focus sur un scenari de base , chat box pour pouvoir demander et parler aux agents IA en temps reels pour expliquer
+-format step by step/ analogique 
+- hosté dans une machine virtuelle 
