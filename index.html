@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hermes Cyber Dojo</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Custom Stylesheet -->
+  <link rel="stylesheet" href="dashboard.css">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            stone: {
+              750: '#201c1a',
+              850: '#141211',
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans scanline">
+
+  <!-- Header Panel -->
+  <header class="border-b border-stone-800 bg-slate-900/80 backdrop-blur px-6 py-3 flex items-center justify-between sticky top-0 z-50">
+    <div class="flex items-center space-x-3">
+      <div class="w-3 h-3 bg-emerald-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(16,185,129,0.7)]" id="global-status-led"></div>
+      <div>
+        <h1 class="text-lg font-bold tracking-widest text-emerald-400 tech-font uppercase">Hermes Cyber Dojo</h1>
+        <p class="text-[10px] text-slate-400 font-mono tracking-wider">PEDAGOGICAL ATTACK & DEFENSE SIMULATOR</p>
+      </div>
+    </div>
+    
+    <!-- Controls & Config -->
+    <div class="flex items-center space-x-4 text-xs font-mono text-slate-400">
+      <!-- Scenario Selector -->
+      <div class="flex items-center space-x-2">
+        <span class="text-slate-500 uppercase text-[10px]">Active Scenario:</span>
+        <select id="scenario-selector" class="bg-slate-950 border border-stone-800 rounded px-2 py-1 text-emerald-400 font-mono focus:outline-none">
+          <option value="unauth_rce">Scenario 1: Unauthenticated RCE (Web App)</option>
+          <option value="sql_injection">Scenario 2: SQL Injection & Data Leak</option>
+        </select>
+      </div>
+      <div class="hidden sm:block">
+        <span class="text-slate-500">SYS_TIME:</span>
+        <span class="text-slate-300" id="current-time">16:08:57</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Grid Layout -->
+  <main class="flex-grow grid grid-cols-1 lg:grid-cols-12 gap-4 p-4">
+    
+    <!-- Left Column: 2D Visualizer & Direct Controls (Cols 1-7) -->
+    <section class="lg:col-span-7 flex flex-col space-y-4">
+      
+      <!-- Dojo 2D Network Grid Visualization -->
+      <div class="bg-slate-900 border border-stone-800 rounded-lg p-5 shadow-lg flex flex-col">
+        <div class="flex justify-between items-center mb-4 pb-2 border-b border-stone-800">
+          <h2 class="text-xs font-bold tracking-widest text-slate-300 uppercase tech-font">Dojo Network Workspace Map</h2>
+          <span class="text-[9px] font-mono text-indigo-400 uppercase tracking-widest">Interactive Nodes</span>
+        </div>
+        
+        <!-- Grid visualization map -->
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 py-4 relative" id="network-nodes-container">
+          
+          <!-- Node 1: Attacker -->
+          <div id="node-attacker" class="node-card p-3 rounded border text-center flex flex-col items-center justify-between node-active-blue">
+            <span class="text-[9px] font-mono text-slate-500 uppercase mb-2">Attacker VM</span>
+            <div class="text-2xl mb-1">💻</div>
+            <span class="text-xs font-bold text-slate-300 tech-font">Red Agent Node</span>
+            <span class="text-[9px] font-mono text-blue-400 mt-1">IP: 10.10.14.3</span>
+          </div>
+
+          <!-- Connection Arrow 1 -->
+          <div class="hidden sm:flex items-center justify-center text-slate-600 font-mono text-lg select-none">
+            ─────&gt;
+          </div>
+
+          <!-- Node 2: IDS / Firewall -->
+          <div id="node-firewall" class="node-card p-3 rounded border text-center flex flex-col items-center justify-between">
+            <span class="text-[9px] font-mono text-slate-500 uppercase mb-2">IDS/Firewall</span>
+            <div class="text-2xl mb-1">🧱</div>
+            <span class="text-xs font-bold text-slate-300 tech-font">Nginx Gateway</span>
+            <span class="text-[9px] font-mono text-slate-400 mt-1">IP: 10.10.10.1</span>
+          </div>
+
+          <!-- Connection Arrow 2 -->
+          <div class="hidden sm:flex items-center justify-center text-slate-600 font-mono text-lg select-none">
+            ─────&gt;
+          </div>
+
+          <!-- Node 3: Target Web App -->
+          <div id="node-target" class="node-card p-3 rounded border text-center flex flex-col items-center justify-between">
+            <span class="text-[9px] font-mono text-slate-500 uppercase mb-2">Target Host</span>
+            <div class="text-2xl mb-1">🖥️</div>
+            <span class="text-xs font-bold text-slate-300 tech-font">Web App (Victim)</span>
+            <span class="text-[9px] font-mono text-slate-400 mt-1" id="target-ip-label">IP: 10.10.10.80</span>
+          </div>
+
+          <!-- Connection Arrow 3 -->
+          <div class="hidden sm:flex items-center justify-center text-slate-600 font-mono text-lg select-none">
+            ─────&gt;
+          </div>
+
+          <!-- Node 4: Database / Assets -->
+          <div id="node-database" class="node-card p-3 rounded border text-center flex flex-col items-center justify-between">
+            <span class="text-[9px] font-mono text-slate-500 uppercase mb-2">Secure Store</span>
+            <div class="text-2xl mb-1">🗄️</div>
+            <span class="text-xs font-bold text-slate-300 tech-font">Secret DB</span>
+            <span class="text-[9px] font-mono text-slate-400 mt-1">IP: 10.10.10.95</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Direct Interactive Control Panel -->
+      <div class="bg-slate-900 border border-stone-800 rounded-lg p-5 shadow-lg flex flex-col space-y-4">
+        <div class="flex justify-between items-center pb-2 border-b border-stone-800">
+          <h2 class="text-xs font-bold tracking-widest text-slate-300 uppercase tech-font">Manual Simulation Controls</h2>
+          <span class="text-[9px] font-mono text-slate-500 uppercase">Interactive Step-by-Step execution</span>
+        </div>
+        
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs font-mono">
+          <button id="btn-exploit" class="bg-red-950 hover:bg-red-900 text-red-400 border border-red-800/50 py-3 rounded font-bold transition uppercase tracking-wider text-center cursor-pointer shadow-lg shadow-red-950/20">
+            Deploy Exploit
+          </button>
+          <button id="btn-detect" class="bg-blue-950 hover:bg-blue-900 text-blue-400 border border-blue-800/50 py-3 rounded font-bold transition uppercase tracking-wider text-center cursor-pointer shadow-lg shadow-blue-950/20">
+            Analyze Audit Logs
+          </button>
+          <button id="btn-patch" class="bg-emerald-950 hover:bg-emerald-900 text-emerald-400 border border-emerald-800/50 py-3 rounded font-bold transition uppercase tracking-wider text-center cursor-pointer shadow-lg shadow-emerald-950/20">
+            Apply Security Patch
+          </button>
+          <button id="btn-reset" class="bg-slate-950 hover:bg-slate-800 text-slate-300 border border-stone-800 py-3 rounded font-bold transition uppercase tracking-wider text-center cursor-pointer">
+            Reset Environment
+          </button>
+        </div>
+      </div>
+
+      <!-- Live Dual Attack & Defense Consoles -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 flex-grow">
+        
+        <!-- Red Team Terminal -->
+        <div class="bg-slate-900 border border-stone-800 rounded-lg p-4 shadow-lg flex flex-col h-[280px]">
+          <div class="flex justify-between items-center mb-2 pb-2 border-b border-stone-800">
+            <h2 class="text-xs font-bold tracking-widest text-red-400 uppercase tech-font">Red Team Exploit Logs</h2>
+            <span class="text-[8px] font-mono text-red-500 animate-pulse bg-red-950 px-2 py-0.5 rounded border border-red-900/30">ATTACK ACTIVE</span>
+          </div>
+          <div id="red-console" class="flex-grow bg-slate-950 border border-stone-850 rounded p-2.5 overflow-y-auto text-[10px] font-mono text-red-500 space-y-1.5 scrollbar-thin select-text">
+            <div>[RED AGENT] Core initialized. Selected target node: IP: 10.10.10.80</div>
+            <div>[RED AGENT] Scanning open ports...</div>
+            <div class="cursor-blink"></div>
+          </div>
+        </div>
+
+        <!-- Blue Team Terminal -->
+        <div class="bg-slate-900 border border-stone-800 rounded-lg p-4 shadow-lg flex flex-col h-[280px]">
+          <div class="flex justify-between items-center mb-2 pb-2 border-b border-stone-800">
+            <h2 class="text-xs font-bold tracking-widest text-blue-400 uppercase tech-font">Blue Team Defense Logs</h2>
+            <span class="text-[8px] font-mono text-blue-500 bg-slate-950 px-2 py-0.5 rounded border border-stone-850">MONITOR ACTIVE</span>
+          </div>
+          <div id="blue-console" class="flex-grow bg-slate-950 border border-stone-850 rounded p-2.5 overflow-y-auto text-[10px] font-mono text-blue-400 space-y-1.5 scrollbar-thin select-text">
+            <div>[BLUE AGENT] Auditing process tree...</div>
+            <div>[BLUE AGENT] Logging syslog activity over node 10.10.10.80</div>
+            <div class="cursor-blink"></div>
+          </div>
+        </div>
+
+      </div>
+
+    </section>
+
+    <!-- Right Column: HTB explanatory Timeline & Explainer Chat (Cols 8-12) -->
+    <section class="lg:col-span-5 flex flex-col space-y-4">
+      
+      <!-- Explainer Header -->
+      <div class="bg-slate-900 border border-stone-800 rounded-lg p-4 shadow-lg flex flex-col flex-grow">
+        <div class="flex justify-between items-center mb-4 pb-2 border-b border-stone-800">
+          <h2 class="text-xs font-bold tracking-widest text-slate-300 uppercase tech-font">Hermes Explain-it-to-me Workspace</h2>
+          <span class="text-[9px] font-mono text-indigo-400">STEP-BY-STEP DIALOGUE</span>
+        </div>
+        
+        <!-- Explainer messages area -->
+        <div id="explainer-dialog-container" class="flex-grow overflow-y-auto space-y-3.5 pr-1 select-text scrollbar-thin text-xs font-mono">
+          <!-- Dynamic pedagogical guide content injected via app.js -->
+        </div>
+      </div>
+
+      <!-- Config Mirror Box (Self Guided reference) -->
+      <div class="bg-slate-900 border border-stone-800 rounded-lg p-4 shadow-lg">
+        <div class="flex justify-between items-center mb-2 pb-2 border-b border-stone-800">
+          <span class="text-[10px] font-mono text-slate-500 uppercase">Configuration references</span>
+          <span class="text-[9px] font-mono text-indigo-400">~/.hermes/config.yaml</span>
+        </div>
+        <div class="text-[10px] font-mono text-slate-400 space-y-1.5">
+          <div><span class="text-slate-600">RED_TEAM_PROFILE:</span> <code class="text-red-400">skills/red-team.md</code></div>
+          <div><span class="text-slate-600">BLUE_TEAM_PROFILE:</span> <code class="text-blue-400">skills/blue-team.md</code></div>
+          <div><span class="text-slate-600">VICTIM_CONTAINER:</span> <code class="text-emerald-400">docker://target_web_rce:latest</code></div>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="border-t border-stone-800 bg-slate-950 px-6 py-2 flex justify-between text-[10px] font-mono text-slate-500">
+    <span>SYSTEM MODE: CYBER DOJO SIMULATOR</span>
+    <span>HERMES CONTROL DECK ENGINE © 2026</span>
+  </footer>
+
+  <script>
+    // Live system time indicator
+    setInterval(() => {
+      const d = new Date();
+      document.getElementById('current-time').textContent = d.toTimeString().slice(0, 8);
+    }, 1000);
+  </script>
+  <!-- Application JS Code -->
+  <script src="app.js"></script>
+</body>
+</html>

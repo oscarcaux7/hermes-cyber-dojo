@@ -1,0 +1,44 @@
+# Credentials & Local Environment variables
+.env
+auth.json
+auth.lock
+venv/
+
+# Caches & Local Databases
+cache/
+image_cache/
+audio_cache/
+images/
+sandboxes/
+sessions/
+logs/
+state.db
+state.db-shm
+state.db-wal
+kanban.db
+kanban.db.init.lock
+
+# Runtime metadata & Locks
+.skills_prompt_snapshot.json
+.update_check
+.hermes_history
+.install_method
+desktop-build-stamp.json
+processes.json
+discord_threads.json
+gateway_state.json
+models_dev_cache.json
+ollama_cloud_models_cache.json
+provider_models_cache.json
+
+# Platform builds
+bin/
+node/
+pairing/
+profiles/
+cron/
+venv/
+lib/
+share/
+include/
+bin/

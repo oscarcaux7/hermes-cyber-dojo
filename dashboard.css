@@ -1,0 +1,152 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&family=Share+Tech+Mono&display=swap');
+
+:root {
+  --font-sans: 'Inter', sans-serif;
+  --font-mono: 'JetBrains Mono', monospace;
+  --font-tech: 'Share Tech Mono', monospace;
+}
+
+body {
+  font-family: var(--font-sans);
+  background-color: #020617; /* slate-950 */
+  color: #f1f5f9; /* slate-100 */
+}
+
+.tech-font {
+  font-family: var(--font-tech);
+}
+
+.mono-font {
+  font-family: var(--font-mono);
+}
+
+/* Cyber Dojo Network Map Styles */
+.node-card {
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  background-color: #0f172a; /* slate-900 */
+  border: 1px solid #1e293b; /* slate-800 */
+}
+
+.node-active-blue {
+  box-shadow: 0 0 15px rgba(59, 130, 246, 0.4);
+  border-color: #3b82f6;
+}
+
+.node-breached-red {
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.55);
+  border-color: #ef4444 !important;
+  animation: pulse-breach 2s infinite;
+}
+
+.node-patched-emerald {
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.4);
+  border-color: #10b981 !important;
+}
+
+@keyframes pulse-breach {
+  0% { transform: scale(1); }
+  50% { transform: scale(1.02); box-shadow: 0 0 25px rgba(239, 68, 68, 0.7); }
+  100% { transform: scale(1); }
+}
+
+/* Pulsing warning LED status classes */
+.glow-emerald {
+  box-shadow: 0 0 15px rgba(16, 185, 129, 0.25);
+  border-color: rgba(16, 185, 129, 0.5);
+}
+
+.glow-indigo {
+  box-shadow: 0 0 15px rgba(99, 102, 241, 0.25);
+  border-color: rgba(99, 102, 241, 0.5);
+}
+
+.glow-red {
+  box-shadow: 0 0 20px rgba(239, 68, 68, 0.3);
+  border-color: rgba(239, 68, 68, 0.6);
+}
+
+/* Matrix scanning line animation */
+.scanline {
+  background: linear-gradient(
+    to bottom,
+    rgba(255,255,255,0),
+    rgba(255,255,255,0) 50%,
+    rgba(16, 185, 129, 0.04) 50%,
+    rgba(16, 185, 129, 0.04)
+  );
+  background-size: 100% 4px;
+}
+
+/* Custom scrollbars for dense terminal containers */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: #020617; /* slate-950 */
+}
+
+::-webkit-scrollbar-thumb {
+  background: #1e293b; /* slate-800 */
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #6366f1; /* indigo-500 */
+}
+
+/* Pulsing cursor for simulated logs */
+.cursor-blink::after {
+  content: '▋';
+  animation: blink 1s step-start infinite;
+  color: #10b981; /* emerald-500 */
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+/* Terminal scrolling content fade */
+.terminal-window {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Scan line overlay */
+.terminal-window::before {
+  content: " ";
+  display: block;
+  position: absolute;
+  top: 0; left: 0; bottom: 0; right: 0;
+  background: linear-gradient(rgba(18, 16, 16, 0) 50%, rgba(0, 0, 0, 0.25) 50%), linear-gradient(90deg, rgba(255, 0, 0, 0.06), rgba(0, 255, 0, 0.02), rgba(0, 0, 255, 0.06));
+  z-index: 10;
+  background-size: 100% 2px, 3px 100%;
+  pointer-events: none;
+}
+
+/* Chat bubble aesthetics for HTB explanations */
+.chat-bubble {
+  border-radius: 8px;
+  background-color: #0f172a; /* slate-900 */
+  border: 1px solid #1e293b; /* slate-800 */
+  transition: all 0.3s ease;
+}
+
+.chat-bubble-red-explainer {
+  border-left: 4px solid #ef4444; /* Red Attacker Explains */
+}
+
+.chat-bubble-blue-explainer {
+  border-left: 4px solid #3b82f6; /* Blue Defender Explains */
+}
+
+.chat-bubble-hermes-explainer {
+  border-left: 4px solid #10b981; /* Hermes Master Guide */
+}
+
+.chat-bubble-step-active {
+  background-color: #1e1b4b; /* Deep Indigo highlight */
+  border-color: #4f46e5;
+  box-shadow: 0 0 12px rgba(79, 70, 229, 0.2);
+}
