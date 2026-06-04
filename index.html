@@ -69,54 +69,68 @@
           <span class="text-[9px] font-mono text-indigo-400 uppercase tracking-widest">Interactive Nodes</span>
         </div>
         
-        <!-- Grid visualization map -->
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-4 py-4 relative" id="network-nodes-container">
+        <!-- Grid visualization map with generated background image -->
+        <div class="relative bg-slate-950 border border-stone-850 rounded-lg overflow-hidden w-full h-[400px] shadow-inner" id="network-nodes-container" style="background-image: url('cyber_dojo_bg.png'); background-size: cover; background-position: center;">
           
-          <!-- Node 1: Attacker -->
-          <div id="node-attacker" class="node-card p-3 rounded border text-center flex flex-col items-center justify-between node-active-blue">
-            <span class="text-[9px] font-mono text-slate-500 uppercase mb-2">Attacker VM</span>
-            <div class="text-2xl mb-1">💻</div>
-            <span class="text-xs font-bold text-slate-300 tech-font">Red Agent Node</span>
-            <span class="text-[9px] font-mono text-blue-400 mt-1">IP: 10.10.14.3</span>
+          <!-- Dark localized lighting overlay -->
+          <div class="absolute inset-0 bg-slate-950/40 pointer-events-none"></div>
+
+          <!-- Dynamic SVG Conduits -->
+          <svg class="absolute inset-0 w-full h-full pointer-events-none z-10" viewBox="0 0 1000 400" preserveAspectRatio="none">
+            <path id="path-attacker-alpha" d="M 85 210 L 365 95" stroke="#334155" stroke-width="2" fill="none" stroke-dasharray="6,4" />
+            <path id="path-attacker-beta" d="M 85 210 L 365 320" stroke="#334155" stroke-width="2" fill="none" stroke-dasharray="6,4" />
+            <path id="path-alpha-firewall" d="M 365 95 L 585 210" stroke="#334155" stroke-width="2" fill="none" stroke-dasharray="6,4" />
+            <path id="path-beta-firewall" d="M 365 320 L 585 210" stroke="#334155" stroke-width="2" fill="none" stroke-dasharray="6,4" />
+            <path id="path-firewall-castle" d="M 585 210 L 885 195" stroke="#334155" stroke-width="2.5" fill="none" stroke-dasharray="6,4" />
+          </svg>
+
+          <!-- Node 1: Attacker (Red Agent) -->
+          <div id="node-attacker" class="absolute left-[4%] top-[38%] bg-slate-900/90 border border-stone-800 p-2.5 rounded-lg text-center flex flex-col items-center justify-between w-[95px] h-[105px] z-20 node-active-blue transition-all duration-300">
+            <span class="text-[8px] font-mono text-slate-500 uppercase tracking-wider">Attacker</span>
+            <div class="text-xl">💻</div>
+            <span class="text-[9px] font-bold text-slate-300 tech-font truncate w-full">Red Agent</span>
+            <span class="text-[8px] font-mono text-blue-400">10.10.14.3</span>
           </div>
 
-          <!-- Connection Arrow 1 -->
-          <div class="hidden sm:flex items-center justify-center text-slate-600 font-mono text-lg select-none">
-            ─────&gt;
+          <!-- Perimeter Node A (Attack proxy target) -->
+          <div id="node-alpha" class="absolute left-[32%] top-[10%] bg-slate-900/90 border border-stone-800 p-2 rounded-lg text-center flex flex-col items-center justify-between w-[90px] h-[95px] z-20 transition-all duration-300">
+            <span class="text-[8px] font-mono text-slate-500 uppercase">Proxy Alpha</span>
+            <div class="text-lg">📡</div>
+            <span class="text-[9px] font-bold text-slate-300 tech-font">Node Alpha</span>
+            <span class="text-[8px] font-mono text-slate-400">Port 8080</span>
           </div>
 
-          <!-- Node 2: IDS / Firewall -->
-          <div id="node-firewall" class="node-card p-3 rounded border text-center flex flex-col items-center justify-between">
-            <span class="text-[9px] font-mono text-slate-500 uppercase mb-2">IDS/Firewall</span>
-            <div class="text-2xl mb-1">🧱</div>
-            <span class="text-xs font-bold text-slate-300 tech-font">Nginx Gateway</span>
-            <span class="text-[9px] font-mono text-slate-400 mt-1">IP: 10.10.10.1</span>
+          <!-- Perimeter Node B (Attack proxy target) -->
+          <div id="node-beta" class="absolute left-[32%] top-[65%] bg-slate-900/90 border border-stone-800 p-2 rounded-lg text-center flex flex-col items-center justify-between w-[90px] h-[95px] z-20 transition-all duration-300">
+            <span class="text-[8px] font-mono text-slate-500 uppercase">Proxy Beta</span>
+            <div class="text-lg">📡</div>
+            <span class="text-[9px] font-bold text-slate-300 tech-font">Node Beta</span>
+            <span class="text-[8px] font-mono text-slate-400">Port 3306</span>
           </div>
 
-          <!-- Connection Arrow 2 -->
-          <div class="hidden sm:flex items-center justify-center text-slate-600 font-mono text-lg select-none">
-            ─────&gt;
+          <!-- Node 2: IDS / Firewall Gateway -->
+          <div id="node-firewall" class="absolute left-[54%] top-[38%] bg-slate-900/90 border border-stone-800 p-2.5 rounded-lg text-center flex flex-col items-center justify-between w-[95px] h-[105px] z-20 transition-all duration-300">
+            <span class="text-[8px] font-mono text-slate-500 uppercase">IDS Gate</span>
+            <div class="text-lg">🧱</div>
+            <span class="text-[9px] font-bold text-slate-300 tech-font truncate w-full">Nginx Guard</span>
+            <span class="text-[8px] font-mono text-slate-400">10.10.10.1</span>
           </div>
 
-          <!-- Node 3: Target Web App -->
-          <div id="node-target" class="node-card p-3 rounded border text-center flex flex-col items-center justify-between">
-            <span class="text-[9px] font-mono text-slate-500 uppercase mb-2">Target Host</span>
-            <div class="text-2xl mb-1">🖥️</div>
-            <span class="text-xs font-bold text-slate-300 tech-font">Web App (Victim)</span>
-            <span class="text-[9px] font-mono text-slate-400 mt-1" id="target-ip-label">IP: 10.10.10.80</span>
-          </div>
-
-          <!-- Connection Arrow 3 -->
-          <div class="hidden sm:flex items-center justify-center text-slate-600 font-mono text-lg select-none">
-            ─────&gt;
-          </div>
-
-          <!-- Node 4: Database / Assets -->
-          <div id="node-database" class="node-card p-3 rounded border text-center flex flex-col items-center justify-between">
-            <span class="text-[9px] font-mono text-slate-500 uppercase mb-2">Secure Store</span>
-            <div class="text-2xl mb-1">🗄️</div>
-            <span class="text-xs font-bold text-slate-300 tech-font">Secret DB</span>
-            <span class="text-[9px] font-mono text-slate-400 mt-1">IP: 10.10.10.95</span>
+          <!-- Node 3: The Castle (Defense Core) -->
+          <div id="node-target" class="absolute right-[4%] top-[20%] bg-slate-900/95 border-2 border-slate-800 p-3 rounded-lg text-center flex flex-col items-center justify-between w-[155px] h-[195px] z-20 transition-all duration-300">
+            <div class="absolute inset-x-0 -top-2.5 flex justify-center">
+              <span class="bg-indigo-600/90 text-white font-mono text-[7px] px-2 py-0.5 rounded tracking-widest uppercase border border-indigo-500/20" id="castle-shield-label">SHIELD ACTIVE</span>
+            </div>
+            <div class="w-full text-center flex flex-col items-center mt-1">
+              <span class="text-[8px] font-mono text-slate-500 uppercase">Defense Core</span>
+              <div class="text-3xl my-1 animate-pulse" id="castle-emoji">🛡️</div>
+              <span class="text-xs font-bold text-slate-200 tech-font tracking-wide">DATA CASTLE</span>
+              <span class="text-[8px] font-mono text-slate-400" id="target-ip-label">IP: 10.10.10.80</span>
+            </div>
+            <div class="w-full bg-slate-950/80 p-1.5 rounded border border-stone-850 text-left font-mono text-[8px] text-slate-500 mt-2 space-y-0.5">
+              <div>SYS: <span class="text-indigo-400 font-bold" id="castle-sys-status">ONLINE</span></div>
+              <div>IDS: <span class="text-emerald-400 font-bold" id="castle-ids-status">ACTIVE</span></div>
+            </div>
           </div>
 
         </div>

@@ -65,12 +65,30 @@ const state = {
   }
 };
 
+// Load saved agent models from localStorage on bootstrap
+Object.keys(state.agents).forEach(k => {
+  const savedModel = localStorage.getItem(`${k}-model`);
+  if (savedModel) {
+    state.agents[k].model = savedModel;
+  }
+});
+
 document.addEventListener('DOMContentLoaded', () => {
   // Setup CLI Form Handler
   document.getElementById('operational-input-form').addEventListener('submit', handleOperationalSubmit);
   
   // Set initial project labels
   updateProjectUI();
+
+  // Setup model selectors and update dropdown defaults from state
+  Object.keys(state.agents).forEach(k => {
+    const agent = state.agents[k];
+    const selectEl = document.getElementById(`select-${agent.id}-model`);
+    if (selectEl) {
+      selectEl.value = agent.model;
+      selectEl.addEventListener('change', (e) => handleModelChange(k, e.target.value));
+    }
+  });
 
   // Run Developer simulator loops
   setInterval(simulateDevelopersTick, 1500);
@@ -80,6 +98,17 @@ document.addEventListener('DOMContentLoaded', () => {
 function updateProjectUI() {
   document.getElementById('active-project-label').textContent = state.activeProject;
   document.getElementById('sidebar-project-name').textContent = state.activeProject;
+}
+
+// Action: Handle dropdown model change
+function handleModelChange(agentName, modelValue) {
+  const agent = state.agents[agentName];
+  if (agent) {
+    agent.model = modelValue;
+    localStorage.setItem(`${agentName}-model`, modelValue);
+    printToBridgeLog(`[SYSTEM] ${agentName} core configuration updated to: <span class="text-white font-bold">${modelValue}</span>.`, "text-indigo-400");
+    appendTimelineLog(`[SYSTEM] ${agentName} reconfigured to ${modelValue}`, "text-indigo-400");
+  }
 }
 
 // Tick Simulation: Developer agents coding, linting, committing
@@ -207,6 +236,7 @@ function parseBridgeCommand(rawCmd) {
     printToBridgeLog("  <span class='text-white'>/project &lt;name&gt;</span> - Set active project context", "text-slate-400");
     printToBridgeLog("  <span class='text-white'>/target &lt;agent_name&gt; &lt;directive&gt;</span> - Instruct a specific agent", "text-slate-400");
     printToBridgeLog("  <span class='text-white'>/commit &lt;msg&gt;</span> - Inject simulated git commit line to project log", "text-slate-400");
+    printToBridgeLog("  <span class='text-white'>/github</span> - Display copy-paste guide to push local repo to GitHub", "text-slate-400");
     printToBridgeLog("  <span class='text-white'>/status</span> - Print diagnostic status of bridge connections", "text-slate-400");
     printToBridgeLog("  <span class='text-white'>/help</span> - Display this guide", "text-slate-400");
     return;
@@ -264,6 +294,18 @@ function parseBridgeCommand(rawCmd) {
     printToBridgeLog("Bridge Connection: ESTABLISHED", "text-slate-400");
     printToBridgeLog("Active Scopes: 1 project target, 3 coding agents", "text-slate-400");
     printToBridgeLog(`Selected Project: ${state.activeProject}`, "text-slate-400");
+    return;
+  }
+
+  // 6. GitHub helper
+  if (lower === '/github') {
+    printToBridgeLog("--- GitHub Repository Linkage Guide ---", "text-indigo-400");
+    printToBridgeLog("Step 1: Create a repository on your GitHub account at: <a href='https://github.com/new' target='_blank' class='text-white underline'>https://github.com/new</a>", "text-slate-400");
+    printToBridgeLog("Step 2: Add origin remote inside Aether's bridge terminal:", "text-slate-400");
+    printToBridgeLog("<code class='text-white select-all bg-slate-950 p-1 block mt-1 border border-stone-850 rounded'>git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git</code>", "text-slate-400");
+    printToBridgeLog("Step 3: Rename default branch and push files to GitHub:", "text-slate-400");
+    printToBridgeLog("<code class='text-white select-all bg-slate-950 p-1 block mt-1 border border-stone-850 rounded'>git branch -M main && git push -u origin main</code>", "text-slate-400");
+    printToBridgeLog("Staged files are protected by local <code>.gitignore</code> parameters.", "text-indigo-400");
     return;
   }
 

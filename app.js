@@ -195,21 +195,49 @@ function resetEnvironment() {
   if (pauseBtn) pauseBtn.className = "hidden";
 }
 
-// Reset visual node map colors
+// Reset visual node map colors & conduits
 function resetNodeVisuals() {
-  const nodes = ['node-attacker', 'node-firewall', 'node-target', 'node-database'];
+  const nodes = ['node-alpha', 'node-beta', 'node-firewall'];
   nodes.forEach(id => {
     const el = document.getElementById(id);
     if (el) {
-      el.className = "node-card p-3 rounded border text-center flex flex-col items-center justify-between";
+      el.className = "absolute bg-slate-900/90 border border-stone-800 p-2 rounded-lg text-center flex flex-col items-center justify-between w-[90px] h-[95px] z-20 transition-all duration-300";
     }
   });
 
-  // Keep attacker highlighted blue initially
   const attacker = document.getElementById('node-attacker');
   if (attacker) {
-    attacker.classList.add('node-active-blue');
+    attacker.className = "absolute left-[4%] top-[38%] bg-slate-900/90 border border-stone-800 p-2.5 rounded-lg text-center flex flex-col items-center justify-between w-[95px] h-[105px] z-20 node-active-blue transition-all duration-300";
   }
+
+  const target = document.getElementById('node-target');
+  if (target) {
+    target.className = "absolute right-[4%] top-[20%] bg-slate-900/95 border-2 border-slate-800 p-3 rounded-lg text-center flex flex-col items-center justify-between w-[155px] h-[195px] z-20 transition-all duration-300";
+  }
+
+  // Reset SVG paths
+  const paths = ['path-attacker-alpha', 'path-attacker-beta', 'path-alpha-firewall', 'path-beta-firewall', 'path-firewall-castle'];
+  paths.forEach(id => {
+    const p = document.getElementById(id);
+    if (p) {
+      p.setAttribute('stroke', '#334155');
+      p.classList.remove('conduit-active');
+    }
+  });
+
+  // Reset Castle Labels
+  document.getElementById('castle-emoji').textContent = '🛡️';
+  const shieldLabel = document.getElementById('castle-shield-label');
+  shieldLabel.textContent = 'SHIELD ACTIVE';
+  shieldLabel.className = "bg-indigo-600/90 text-white font-mono text-[7px] px-2 py-0.5 rounded tracking-widest uppercase border border-indigo-500/20";
+  
+  const sysStatus = document.getElementById('castle-sys-status');
+  sysStatus.textContent = 'ONLINE';
+  sysStatus.className = "text-indigo-400 font-bold";
+
+  const idsStatus = document.getElementById('castle-ids-status');
+  idsStatus.textContent = 'ACTIVE';
+  idsStatus.className = "text-emerald-400 font-bold";
 }
 
 // Handle switching scenarios via header dropdown
@@ -329,34 +357,101 @@ function appendConsoleLog(consoleId, text, colorClass) {
   consoleDiv.scrollTop = consoleDiv.scrollHeight;
 }
 
-// Helper: Update Node Grid colors/effects based on phase
+// Helper: Update Node Grid colors & SVG path conduits based on phase
 function updateVisualMapForStage(phase) {
   resetNodeVisuals();
   
+  const attacker = document.getElementById('node-attacker');
+  const alpha = document.getElementById('node-alpha');
+  const beta = document.getElementById('node-beta');
   const firewall = document.getElementById('node-firewall');
   const target = document.getElementById('node-target');
-  const dbNode = document.getElementById('node-database');
+
+  const pAttackerAlpha = document.getElementById('path-attacker-alpha');
+  const pAttackerBeta = document.getElementById('path-attacker-beta');
+  const pAlphaFirewall = document.getElementById('path-alpha-firewall');
+  const pBetaFirewall = document.getElementById('path-beta-firewall');
+  const pFirewallCastle = document.getElementById('path-firewall-castle');
 
   if (phase === 'reconnaissance') {
-    firewall.classList.add('node-active-blue');
-  } else if (phase === 'exploitation') {
-    firewall.classList.add('node-active-blue');
-    target.classList.add('node-active-blue');
-  } else if (phase === 'breached') {
-    target.classList.add('node-breached-red');
-    if (activeScenario === 'sql_injection') {
-      dbNode.classList.add('node-breached-red');
-    }
+    // Attack traffic routes to Node Alpha
+    pAttackerAlpha.setAttribute('stroke', '#3b82f6'); // blue
+    pAttackerAlpha.classList.add('conduit-active');
     
+    alpha.className = "absolute left-[32%] top-[10%] bg-slate-900/90 border border-stone-800 p-2 rounded-lg text-center flex flex-col items-center justify-between w-[90px] h-[95px] z-20 node-active-blue transition-all duration-300";
+  } else if (phase === 'exploitation') {
+    // Traffic routes to Node Beta & Firewall
+    pAttackerBeta.setAttribute('stroke', '#f59e0b'); // amber
+    pAttackerBeta.classList.add('conduit-active');
+    pAlphaFirewall.setAttribute('stroke', '#f59e0b');
+    pAlphaFirewall.classList.add('conduit-active');
+
+    beta.className = "absolute left-[32%] top-[65%] bg-slate-900/90 border border-stone-800 p-2 rounded-lg text-center flex flex-col items-center justify-between w-[90px] h-[95px] z-20 node-active-blue transition-all duration-300";
+    firewall.className = "absolute left-[54%] top-[38%] bg-slate-900/90 border border-stone-800 p-2.5 rounded-lg text-center flex flex-col items-center justify-between w-[95px] h-[105px] z-20 node-active-blue transition-all duration-300";
+  } else if (phase === 'breached') {
+    // Target breached, traffic floods castle core
+    pFirewallCastle.setAttribute('stroke', '#ef4444'); // red
+    pFirewallCastle.classList.add('conduit-active');
+
+    target.className = "absolute right-[4%] top-[20%] bg-slate-900/95 border-2 border-red-500 p-3 rounded-lg text-center flex flex-col items-center justify-between w-[155px] h-[195px] z-20 node-breached-red transition-all duration-300";
+    
+    // Set Castle Alert styling
+    document.getElementById('castle-emoji').textContent = '💥';
+    const shieldLabel = document.getElementById('castle-shield-label');
+    shieldLabel.textContent = 'BREACHED';
+    shieldLabel.className = "bg-red-600/90 text-white font-mono text-[7px] px-2 py-0.5 rounded tracking-widest uppercase border border-red-500/20 animate-pulse shadow-lg shadow-red-950/40";
+    
+    const sysStatus = document.getElementById('castle-sys-status');
+    sysStatus.textContent = 'ALERT';
+    sysStatus.className = "text-red-400 font-bold animate-pulse";
+
+    const idsStatus = document.getElementById('castle-ids-status');
+    idsStatus.textContent = 'BYPASSED';
+    idsStatus.className = "text-red-500 font-bold";
+
     // Set status led to critical alert red
     const led = document.getElementById('global-status-led');
     led.className = "w-3 h-3 bg-red-500 rounded-full animate-ping shadow-[0_0_15px_rgba(239,68,68,0.9)]";
   } else if (phase === 'detected') {
-    target.classList.add('node-active-blue');
-    dbNode.classList.add('node-active-blue');
+    // Blue team quarantines gate, logs traffic
+    pAlphaFirewall.setAttribute('stroke', '#10b981'); // green/contained
+    pBetaFirewall.setAttribute('stroke', '#10b981');
+    
+    firewall.className = "absolute left-[54%] top-[38%] bg-slate-900/90 border border-stone-800 p-2.5 rounded-lg text-center flex flex-col items-center justify-between w-[95px] h-[105px] z-20 node-patched-emerald transition-all duration-300";
+
+    // Update Castle Status to contained
+    document.getElementById('castle-emoji').textContent = '🔒';
+    const shieldLabel = document.getElementById('castle-shield-label');
+    shieldLabel.textContent = 'CONTAINED';
+    shieldLabel.className = "bg-amber-600/90 text-white font-mono text-[7px] px-2 py-0.5 rounded tracking-widest uppercase border border-amber-500/20";
+    
+    const sysStatus = document.getElementById('castle-sys-status');
+    sysStatus.textContent = 'ISOLATED';
+    sysStatus.className = "text-amber-400 font-bold";
+
+    const idsStatus = document.getElementById('castle-ids-status');
+    idsStatus.textContent = 'QUARANTINE';
+    idsStatus.className = "text-amber-500 font-bold";
   } else if (phase === 'patched') {
-    target.classList.add('node-patched-emerald');
-    dbNode.classList.add('node-patched-emerald');
+    // System patched, shield returns to Cyan
+    pFirewallCastle.setAttribute('stroke', '#10b981'); // emerald shield feed
+    pFirewallCastle.classList.add('conduit-active');
+
+    target.className = "absolute right-[4%] top-[20%] bg-slate-900/95 border-2 border-emerald-500 p-3 rounded-lg text-center flex flex-col items-center justify-between w-[155px] h-[195px] z-20 node-patched-emerald transition-all duration-300";
+
+    // Update Castle status to Cyan Shield
+    document.getElementById('castle-emoji').textContent = '🛡️';
+    const shieldLabel = document.getElementById('castle-shield-label');
+    shieldLabel.textContent = 'SHIELD CYAN';
+    shieldLabel.className = "bg-emerald-600/90 text-white font-mono text-[7px] px-2 py-0.5 rounded tracking-widest uppercase border border-emerald-500/20 shadow-lg shadow-emerald-950/40";
+    
+    const sysStatus = document.getElementById('castle-sys-status');
+    sysStatus.textContent = 'ONLINE';
+    sysStatus.className = "text-emerald-400 font-bold";
+
+    const idsStatus = document.getElementById('castle-ids-status');
+    idsStatus.textContent = 'SECURED';
+    idsStatus.className = "text-emerald-400 font-bold";
   }
 }
 

@@ -52,6 +52,15 @@
     </div>
   </header>
 
+  <!-- Main Orchestrator Banner -->
+  <div class="mx-4 mt-4 p-2.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-xs font-mono text-emerald-400 flex justify-between items-center">
+    <div class="flex items-center space-x-2">
+      <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+      <span><strong>Main Orchestrator Node:</strong> Active under Google Gemini API (Billed Key verified in <code>~/.hermes/.env</code>)</span>
+    </div>
+    <span class="text-[10px] text-slate-500 uppercase">NO API PROXY FEES</span>
+  </div>
+
   <!-- Main Grid Layout -->
   <main class="flex-grow grid grid-cols-1 lg:grid-cols-12 gap-4 p-4">
     
@@ -109,7 +118,13 @@
                 <h3 class="font-bold text-indigo-400 tech-font">Arch-Hermes</h3>
                 <p class="text-[9px] text-slate-500 font-mono">Lead AI Architect</p>
               </div>
-              <span class="text-[8px] px-1.5 py-0.5 rounded font-mono uppercase bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">HERMES-3-70B</span>
+              <div class="flex flex-col items-end">
+                <select class="agent-model-select bg-slate-950 border border-stone-850 rounded text-[8px] font-mono text-indigo-400 p-0.5 focus:outline-none cursor-pointer" data-agent="Arch-Hermes" id="select-arch-model">
+                  <option value="Hermes-3-70B">Hermes-3-70B</option>
+                  <option value="Gemini-3-Pro">Gemini-3-Pro</option>
+                  <option value="Gemini-3-Flash">Gemini-3-Flash</option>
+                </select>
+              </div>
             </div>
             <div class="mb-2">
               <div class="flex justify-between text-[9px] font-mono text-slate-400 mb-0.5">
@@ -138,7 +153,13 @@
                 <h3 class="font-bold text-emerald-400 tech-font">Dev-Qwen</h3>
                 <p class="text-[9px] text-slate-500 font-mono">Local Lead Coder</p>
               </div>
-              <span class="text-[8px] px-1.5 py-0.5 rounded font-mono uppercase bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">QWEN-2.5-CODER</span>
+              <div class="flex flex-col items-end">
+                <select class="agent-model-select bg-slate-950 border border-stone-850 rounded text-[8px] font-mono text-emerald-400 p-0.5 focus:outline-none cursor-pointer" data-agent="Dev-Qwen" id="select-dev-model">
+                  <option value="Qwen-2.5-Coder">Qwen-2.5-Coder</option>
+                  <option value="Llama-3.3-70B">Llama-3.3-70B</option>
+                  <option value="Gemini-3-Flash">Gemini-3-Flash</option>
+                </select>
+              </div>
             </div>
             <div class="mb-2">
               <div class="flex justify-between text-[9px] font-mono text-slate-400 mb-0.5">
@@ -167,7 +188,13 @@
                 <h3 class="font-bold text-amber-400 tech-font">Linter-Llama</h3>
                 <p class="text-[9px] text-slate-500 font-mono">QA & Environment Audit</p>
               </div>
-              <span class="text-[8px] px-1.5 py-0.5 rounded font-mono uppercase bg-amber-500/10 text-amber-400 border border-amber-500/20">LLAMA-3.3-70B</span>
+              <div class="flex flex-col items-end">
+                <select class="agent-model-select bg-slate-950 border border-stone-850 rounded text-[8px] font-mono text-amber-400 p-0.5 focus:outline-none cursor-pointer" data-agent="Linter-Llama" id="select-linter-model">
+                  <option value="Llama-3.3-70B">Llama-3.3-70B</option>
+                  <option value="Qwen-2.5-72B">Qwen-2.5-72B</option>
+                  <option value="Gemini-3-Flash">Gemini-3-Flash</option>
+                </select>
+              </div>
             </div>
             <div class="mb-2">
               <div class="flex justify-between text-[9px] font-mono text-slate-400 mb-0.5">
